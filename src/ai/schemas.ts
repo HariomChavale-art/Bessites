@@ -1,20 +1,15 @@
 import { z } from 'zod';
 
-/**
- * @fileOverview Shared schemas for Falmido AI.
- * Uses 'zod' directly instead of 'genkit' to prevent transitive imports 
- * of Node.js-only modules into client components.
- */
-
+/** Client-safe schema shared by Falmido's server flow and chat interface. */
 export const FalmidoOutputSchema = z.object({
-  response: z.string().describe('A helpful conversational response from Falmido.'),
+  response: z.string().describe('A natural, conversational response from Falmido.'),
   matches: z.array(z.object({
     id: z.string().optional(),
     name: z.string(),
-    reason: z.string().describe('One line explaining why this tool is a great fit.'),
+    reason: z.string().describe('A short explanation of why this result fits the user’s goal.'),
     url: z.string(),
     category: z.string(),
-  })).max(3).describe('Top best-matching tools from the registry.'),
+  })).max(8).describe('Only relevant websites. Keep empty for greetings, small talk, or when asking a follow-up question.'),
 });
 
 export type FalmidoOutput = z.infer<typeof FalmidoOutputSchema>;

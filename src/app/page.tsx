@@ -1,178 +1,98 @@
 'use client';
 
-import { useState, useMemo, useEffect } from "react";
-import { Navigation } from "@/components/navigation";
-import { MasonryFeed } from "@/components/masonry-feed";
-import { MOCK_WEBSITES } from "@/lib/mock-data";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Sparkles, TrendingUp, Clock, Loader2 } from "lucide-react";
-import { useUser, useDoc, useFirestore, useCollection } from "@/firebase";
-import { doc, collection, query, where } from "firebase/firestore";
-import { useRouter } from "next/navigation";
-import { getBroadCategoriesForTag } from "@/lib/category-mapping";
-import { Footer } from "@/components/footer";
-import { FalmidoAssistant } from "@/components/falmido-assistant";
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { Bot, Loader2, Sparkles } from 'lucide-react';
+import { useUser } from '@/firebase';
+import { AgentEmbed } from '@/components/agent-embed';
 
-/**
- * Bessites Discovery Node - Interest-Based Orchestration.
- * Features a high-fidelity masonry layout with dynamic discovery tabs.
- */
+const examples = [
+  'Help me find the right tool for my next project',
+  'What are some great websites for learning design?',
+  'I need an AI tool to help me work smarter',
+];
+
 export default function Home() {
-  const [activeTab, setActiveTab] = useState("foryou");
-  const { user, loading: authLoading } = useUser();
-  const db = useFirestore();
+  const { user, loading } = useUser();
   const router = useRouter();
 
-  const userDocRef = useMemo(() => {
-    if (!user || !db) return null;
-    return doc(db, "users", user.uid);
-  }, [user, db]);
-
-  const { data: profile } = useDoc(userDocRef);
-  const userBroadInterests = profile?.interests || [];
-
-  const submissionsRef = useMemo(() => {
-    if (!db) return null;
-    return query(collection(db, "submissions"), where("status", "==", "approved"));
-  }, [db]);
-
-  const { data: submittedSites } = useCollection(submissionsRef);
-
-  const statsRef = useMemo(() => {
-    if (!db) return null;
-    return collection(db, "websiteStats");
-  }, [db]);
-
-  const { data: globalStats } = useCollection(statsRef);
-
-  const allAvailableWebsites = useMemo(() => {
-    const firestoreSites = (submittedSites || []).map(s => ({
-      id: s.id,
-      websiteName: s.websiteName || s.name,
-      name: s.name || s.url?.split('//')[1]?.split('.')[0] || "New Project",
-      developer: s.userEmail || "Community",
-      description: s.description || "User submitted project",
-      longDescription: s.longDescription || s.description || "A new project shared via Bessites.",
-      rating: 0,
-      reviewCount: 0,
-      categories: s.categories || ["Web App"],
-      imageUrl: s.logoUrl || "",
-      screenshots: [],
-      url: s.url,
-      pricing: s.pricing || "Free",
-      updatedAt: "2024",
-      size: "N/A",
-      version: "1.0",
-      ...s
-    }));
-    
-    const uniquePool = [...MOCK_WEBSITES];
-    const seenIds = new Set(uniquePool.map(w => w.id));
-    
-    firestoreSites.forEach(s => {
-      if (!seenIds.has(s.id)) {
-        uniquePool.push(s as any);
-        seenIds.add(s.id);
-      }
-    });
-
-    return uniquePool;
-  }, [submittedSites]);
-
-  const filteredWebsites = useMemo(() => {
-    let results = [...allAvailableWebsites];
-    
-    const matchesUserInterest = (site: any) => 
-      site.categories.some((tag: string) => {
-        const mappedBroads = getBroadCategoriesForTag(tag);
-        return mappedBroads.some(b => userBroadInterests.includes(b));
-      });
-
-    switch (activeTab) {
-      case "trending":
-        results.sort((a, b) => {
-          const aMatch = matchesUserInterest(a) ? 1 : 0;
-          const bMatch = matchesUserInterest(b) ? 1 : 0;
-          if (aMatch !== bMatch) return bMatch - aMatch;
-
-          const statsA = globalStats?.find(s => s.id === a.id);
-          const statsB = globalStats?.find(s => s.id === b.id);
-          const scoreA = (a.baseVisits || 0) + (statsA?.visitCount || 0);
-          const scoreB = (b.baseVisits || 0) + (statsB?.visitCount || 0);
-          return scoreB - scoreA;
-        });
-        break;
-
-      case "new":
-        results.sort((a, b) => {
-          const aMatch = matchesUserInterest(a) ? 1 : 0;
-          const bMatch = matchesUserInterest(b) ? 1 : 0;
-          if (aMatch !== bMatch) return bMatch - aMatch;
-
-          const timeA = a.timestamp?.seconds || a.baseSaves || 0;
-          const timeB = b.timestamp?.seconds || b.baseSaves || 0;
-          return timeB - timeA;
-        });
-        break;
-
-      case "foryou":
-      default:
-        results.sort((a, b) => {
-          const aMatch = matchesUserInterest(a) ? 1 : 0;
-          const bMatch = matchesUserInterest(b) ? 1 : 0;
-          if (aMatch !== bMatch) return bMatch - aMatch;
-
-          return (b.rating || 0) - (a.rating || 0);
-        });
-        break;
-    }
-    
-    return results;
-  }, [activeTab, userBroadInterests, allAvailableWebsites, globalStats]);
-
   useEffect(() => {
-    if (!authLoading && !user) {
-      router.push("/login");
-    }
-  }, [user, authLoading, router]);
+    if (!loading && !user) router.replace('/login');
+  }, [user, loading, router]);
 
-  if (authLoading) {
+  if (loading || !user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="w-12 h-12 animate-spin text-primary" />
-      </div>
+      <main className="fixed inset-0 flex items-center justify-center bg-[#212121]">
+        <Loader2 className="h-7 w-7 animate-spin text-white/50" />
+      </main>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-background pb-32">
-      <Navigation />
-      
-      <main className="flex-1">
-        <section className="container mx-auto px-4 mt-12 mb-12 flex justify-center">
-          <div className="bg-white/5 p-1.5 rounded-2xl border border-white/5 shadow-2xl backdrop-blur-xl">
-            <Tabs defaultValue="foryou" className="w-full" onValueChange={setActiveTab}>
-              <TabsList className="bg-transparent h-auto gap-2">
-                <TabsTrigger value="foryou" className="rounded-xl px-6 py-2.5 text-xs font-black uppercase tracking-widest data-[state=active]:bg-primary transition-all flex items-center gap-2 italic">
-                  <Sparkles className="w-4 h-4" /> For You
-                </TabsTrigger>
-                <TabsTrigger value="trending" className="rounded-xl px-6 py-2.5 text-xs font-black uppercase tracking-widest data-[state=active]:bg-primary flex items-center gap-2 italic">
-                  <TrendingUp className="w-4 h-4" /> Trending
-                </TabsTrigger>
-                <TabsTrigger value="new" className="rounded-xl px-6 py-2.5 text-xs font-black uppercase tracking-widest data-[state=active]:bg-primary flex items-center gap-2 italic">
-                  <Clock className="w-4 h-4" /> New
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
+    <main className="fixed inset-0 flex min-h-0 flex-col overflow-hidden bg-[#212121] text-[#ececec]">
+      <AgentEmbed />
+
+      <header className="flex h-14 shrink-0 items-center justify-between border-b border-white/[0.08] px-4 sm:px-7">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-[#212121]">
+            <Bot className="h-5 w-5" />
           </div>
-        </section>
+          <span className="text-sm font-semibold tracking-tight">Bessites</span>
+          <span className="rounded-full border border-white/10 px-2 py-0.5 text-[10px] font-medium text-white/50">
+            AI
+          </span>
+        </div>
+        <div className="flex items-center gap-2 text-xs text-white/45">
+          <span className="h-2 w-2 rounded-full bg-emerald-400" />
+          Your AI guide
+        </div>
+      </header>
 
-        <section className="container mx-auto px-2 mb-24">
-          <MasonryFeed initialWebsites={filteredWebsites as any} hideEndMessage={true} />
-        </section>
-      </main>
+      <section className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-5 py-12">
+        <div className="w-full max-w-2xl">
+          <div className="mb-8 flex justify-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04]">
+              <Sparkles className="h-7 w-7 text-white/80" />
+            </div>
+          </div>
+          <h1 className="text-center text-3xl font-semibold tracking-tight sm:text-4xl">
+            What can I help you find?
+          </h1>
+          <p className="mx-auto mt-4 max-w-lg text-center text-sm leading-6 text-white/55 sm:text-base">
+            Tell Bessites what you&apos;re looking for. Your AI guide can help you discover websites, tools, and ideas.
+          </p>
 
-      <Footer />
-    </div>
+          <p className="mt-10 mb-3 text-xs font-medium uppercase tracking-wider text-white/40">
+            Try asking
+          </p>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {examples.map((example) => (
+              <div
+                key={example}
+                className="min-h-24 rounded-2xl border border-white/[0.09] bg-white/[0.035] p-4 text-sm leading-5 text-white/70"
+              >
+                {example}
+              </div>
+            ))}
+          </div>
+
+          <div className="mx-auto mt-8 max-w-xl rounded-2xl border border-white/[0.08] bg-[#2f2f2f] p-4 shadow-xl">
+            <p className="text-sm text-white/70">
+              Start a conversation with your AI agent using the Bessites chat launcher.
+            </p>
+            <div className="mt-4 flex items-center justify-between border-t border-white/[0.08] pt-3">
+              <span className="text-xs text-white/40">Bessites AI assistant</span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10">
+                <Bot className="h-4 w-4 text-white/65" />
+              </span>
+            </div>
+          </div>
+
+          <p className="mt-6 text-center text-xs text-white/35">
+            AI can make mistakes. Check important information.
+          </p>
+        </div>
+      </section>
+    </main>
   );
 }

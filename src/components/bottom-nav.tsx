@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Search, User, Compass } from "lucide-react";
+import { Home, Search, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useUser } from "@/firebase";
 import { useState, useEffect } from "react";
@@ -19,12 +19,11 @@ export function BottomNav() {
   if (!mounted) return null;
 
   const isExcludedPage = pathname === "/login" || pathname === "/onboarding" || pathname?.startsWith("/admin");
-  if (!user || isExcludedPage || loading) return null;
+  if (!user || isExcludedPage || pathname === "/" || loading) return null;
 
   const navItems = [
     { href: "/", icon: Home, label: "Home" },
     { href: "/explore", icon: Search, label: "Search" },
-    { href: "/falmido", icon: Compass, label: "Falmido" },
     { href: "/profile", icon: User, label: "Profile" },
   ];
 

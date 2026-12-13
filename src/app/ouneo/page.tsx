@@ -4,14 +4,12 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 
-/**
- * Legacy Ouneo route. Redirecting to consolidated Falmido hub.
- */
+/** Legacy route redirected to the Bessites AI home. */
 export default function OuneoRedirect() {
   const router = useRouter();
 
   useEffect(() => {
-    router.replace("/falmido");
+    router.replace("/");
   }, [router]);
 
   return (

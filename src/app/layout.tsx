@@ -14,8 +14,8 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'Bessites | Find the right website',
-  description: 'Bessites is a directory of websites and digital tools, organised by interest.',
+  title: 'Bessites AI | Your guide to the web',
+  description: 'Discover websites, tools, and ideas with the Bessites AI guide.',
   metadataBase: new URL('https://bessites.store'),
   icons: {
     icon: [

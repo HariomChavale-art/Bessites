@@ -139,8 +139,7 @@ export default function UnlockAccessPage() {
                   </header>
 
                   <div className="text-center space-y-1">
-                    <div className="text-5xl font-bold text-white tracking-tight">$29<span className="text-2xl text-zinc-500">/year</span></div>
-                    <p className="text-xs text-zinc-500 font-medium italic opacity-60">Zero viruses. Zero malware.</p>
+                    <p className="text-sm text-zinc-400">Choose what you want to pay for full access.</p>
                   </div>
 
                   <div className="space-y-4">

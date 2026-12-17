@@ -139,7 +139,7 @@ export default function UnlockAccessPage() {
                   </header>
 
                   <div className="text-center space-y-1">
-                    <p className="text-sm text-zinc-400">Choose what you want to pay for full access.</p>
+                    <p className="text-5xl font-bold tracking-tight text-white">$29<span className="text-2xl text-zinc-500">/year</span></p>
                   </div>
 
                   <div className="space-y-4">

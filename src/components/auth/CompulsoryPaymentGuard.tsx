@@ -23,8 +23,17 @@ export function CompulsoryPaymentGuard({ children }: { children: React.ReactNode
     [user?.uid, !!db]
   );
   const { data: userDoc, loading: docLoading } = useDoc<any>(userRef);
+  const isPublicBrowsePath =
+    pathname === '/' ||
+    pathname === '/explore' ||
+    pathname?.startsWith('/website/');
 
   useEffect(() => {
+    if (isPublicBrowsePath) {
+      setIsReady(true);
+      return;
+    }
+
     if (userLoading || (user && docLoading) || !db) return;
 
     const isPublicPath = 
@@ -69,7 +78,11 @@ export function CompulsoryPaymentGuard({ children }: { children: React.ReactNode
     } else {
       setIsReady(true);
     }
-  }, [user?.uid, !!userDoc, userLoading, docLoading, pathname, router, !!db, auth]);
+  }, [user?.uid, !!userDoc, userLoading, docLoading, pathname, router, !!db, auth, isPublicBrowsePath]);
+
+  if (isPublicBrowsePath) {
+    return <>{children}</>;
+  }
 
   if (userLoading || (user && docLoading) || (!isReady && pathname !== '/login' && pathname !== '/unlock-access')) {
     // If DB is missing, we still need to render something valid (or null) to avoid React errors

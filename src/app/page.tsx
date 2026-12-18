@@ -1,106 +1,162 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState, useMemo } from 'react';
 import Script from 'next/script';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { History, Loader2, X } from 'lucide-react';
-import { useUser } from '@/firebase';
-import { Logo } from '@/components/logo';
+import { Navigation } from '@/components/navigation';
+import { MasonryFeed } from '@/components/masonry-feed';
+import { MOCK_WEBSITES } from '@/lib/mock-data';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Sparkles, TrendingUp, Clock } from 'lucide-react';
+import { useUser, useDoc, useFirestore, useCollection } from '@/firebase';
+import { doc, collection, query, where } from 'firebase/firestore';
+import { getBroadCategoriesForTag } from '@/lib/category-mapping';
+import { Footer } from '@/components/footer';
 
 export default function Home() {
-  const { user, loading } = useUser();
-  const router = useRouter();
-  const [showHistory, setShowHistory] = useState(false);
+  const [activeTab, setActiveTab] = useState('foryou');
+  const { user } = useUser();
+  const db = useFirestore();
 
-  useEffect(() => {
-    if (!loading && !user) router.replace('/login');
-  }, [user, loading, router]);
+  const userDocRef = useMemo(() => {
+    if (!user || !db) return null;
+    return doc(db, 'users', user.uid);
+  }, [user, db]);
 
-  if (loading || !user) {
-    return (
-      <main className="fixed inset-0 flex items-center justify-center bg-[#111411]">
-        <Loader2 className="h-6 w-6 animate-spin text-white/50" />
-      </main>
-    );
-  }
+  const { data: profile } = useDoc<any>(userDocRef);
+  const userBroadInterests = profile?.interests || [];
+
+  const submissionsRef = useMemo(() => {
+    if (!db) return null;
+    return query(collection(db, 'submissions'), where('status', '==', 'approved'));
+  }, [db]);
+
+  const { data: submittedSites } = useCollection(submissionsRef);
+
+  const statsRef = useMemo(() => {
+    if (!db) return null;
+    return collection(db, 'websiteStats');
+  }, [db]);
+
+  const { data: globalStats } = useCollection(statsRef);
+
+  const allAvailableWebsites = useMemo(() => {
+    const firestoreSites = (submittedSites || []).map((site) => ({
+      id: site.id,
+      websiteName: site.websiteName || site.name,
+      name: site.name || site.url?.split('//')[1]?.split('.')[0] || 'New Project',
+      developer: site.userEmail || 'Community',
+      description: site.description || 'User submitted project',
+      longDescription: site.longDescription || site.description || 'A new project shared via Bessites.',
+      rating: 0,
+      reviewCount: 0,
+      categories: site.categories || ['Web App'],
+      imageUrl: site.logoUrl || '',
+      screenshots: [],
+      url: site.url,
+      pricing: site.pricing || 'Free',
+      updatedAt: '2024',
+      size: 'N/A',
+      version: '1.0',
+      ...site,
+    }));
+
+    const uniquePool = [...MOCK_WEBSITES];
+    const seenIds = new Set(uniquePool.map((website) => website.id));
+
+    firestoreSites.forEach((site) => {
+      if (!seenIds.has(site.id)) {
+        uniquePool.push(site as (typeof MOCK_WEBSITES)[number]);
+        seenIds.add(site.id);
+      }
+    });
+
+    return uniquePool;
+  }, [submittedSites]);
+
+  const filteredWebsites = useMemo(() => {
+    const results = [...allAvailableWebsites];
+
+    const matchesUserInterest = (site: (typeof allAvailableWebsites)[number]) =>
+      site.categories.some((tag: string) => {
+        const mappedBroads = getBroadCategoriesForTag(tag);
+        return mappedBroads.some((category) => userBroadInterests.includes(category));
+      });
+
+    switch (activeTab) {
+      case 'trending':
+        results.sort((a, b) => {
+          const aMatch = matchesUserInterest(a) ? 1 : 0;
+          const bMatch = matchesUserInterest(b) ? 1 : 0;
+          if (aMatch !== bMatch) return bMatch - aMatch;
+
+          const statsA = globalStats?.find((stat) => stat.id === a.id);
+          const statsB = globalStats?.find((stat) => stat.id === b.id);
+          const scoreA = (a.baseVisits || 0) + (statsA?.visitCount || 0);
+          const scoreB = (b.baseVisits || 0) + (statsB?.visitCount || 0);
+          return scoreB - scoreA;
+        });
+        break;
+
+      case 'new':
+        results.sort((a, b) => {
+          const aMatch = matchesUserInterest(a) ? 1 : 0;
+          const bMatch = matchesUserInterest(b) ? 1 : 0;
+          if (aMatch !== bMatch) return bMatch - aMatch;
+
+          const timeA = a.timestamp?.seconds || a.baseSaves || 0;
+          const timeB = b.timestamp?.seconds || b.baseSaves || 0;
+          return timeB - timeA;
+        });
+        break;
+
+      case 'foryou':
+      default:
+        results.sort((a, b) => {
+          const aMatch = matchesUserInterest(a) ? 1 : 0;
+          const bMatch = matchesUserInterest(b) ? 1 : 0;
+          if (aMatch !== bMatch) return bMatch - aMatch;
+          return (b.rating || 0) - (a.rating || 0);
+        });
+        break;
+    }
+
+    return results;
+  }, [activeTab, userBroadInterests, allAvailableWebsites, globalStats]);
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#111411] text-[#eee]">
+    <div className="min-h-screen flex flex-col bg-background pb-32">
       <Script
         id="bessites-jotform-agent"
         src="https://cdn.jotfor.ms/agent/embedjs/01a268ca254070008ac545c466fd4b354aff/embed.js"
         strategy="afterInteractive"
       />
+      <Navigation />
 
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-72 left-1/2 h-[38rem] w-[56rem] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse,rgba(101,132,94,0.16),transparent_68%)]" />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.018),transparent_35%)]" />
-      </div>
+      <main className="flex-1">
+        <section className="container mx-auto px-4 mt-12 mb-12 flex justify-center">
+          <div className="bg-white/5 p-1.5 rounded-2xl border border-white/5 shadow-2xl backdrop-blur-xl">
+            <Tabs defaultValue="foryou" className="w-full" onValueChange={setActiveTab}>
+              <TabsList className="bg-transparent h-auto gap-2">
+                <TabsTrigger value="foryou" className="rounded-xl px-6 py-2.5 text-xs font-black uppercase tracking-widest data-[state=active]:bg-primary transition-all flex items-center gap-2 italic">
+                  <Sparkles className="w-4 h-4" /> For You
+                </TabsTrigger>
+                <TabsTrigger value="trending" className="rounded-xl px-6 py-2.5 text-xs font-black uppercase tracking-widest data-[state=active]:bg-primary flex items-center gap-2 italic">
+                  <TrendingUp className="w-4 h-4" /> Trending
+                </TabsTrigger>
+                <TabsTrigger value="new" className="rounded-xl px-6 py-2.5 text-xs font-black uppercase tracking-widest data-[state=active]:bg-primary flex items-center gap-2 italic">
+                  <Clock className="w-4 h-4" /> New
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </div>
+        </section>
 
-      <header className="relative z-10 flex h-16 items-center gap-7 border-b border-white/[0.07] px-5 sm:px-8">
-        <Link href="/" aria-label="Bessites home" className="shrink-0">
-          <Logo className="text-xl not-italic" />
-        </Link>
-        <button
-          type="button"
-          onClick={() => setShowHistory(true)}
-          className="flex h-9 items-center gap-2 rounded-lg px-3 text-sm text-white/65 transition-colors hover:bg-white/[0.06] hover:text-white"
-        >
-          <History className="h-4 w-4" />
-          Past chats
-        </button>
-      </header>
+        <section className="container mx-auto px-2 mb-24">
+          <MasonryFeed initialWebsites={filteredWebsites} hideEndMessage />
+        </section>
+      </main>
 
-      <section className="relative mx-auto flex min-h-[calc(100svh-4rem)] max-w-4xl flex-col items-center justify-center px-6 pb-24 text-center">
-        <p className="mb-5 text-xs font-medium uppercase tracking-[0.2em] text-[#a9b89f]">
-          Bessites AI
-        </p>
-        <h1 className="max-w-2xl text-4xl font-medium leading-tight tracking-[-0.04em] sm:text-6xl">
-          Find your next useful thing.
-        </h1>
-        <p className="mt-5 max-w-lg text-base leading-7 text-white/55 sm:text-lg">
-          Ask for a website, a tool, or a fresh idea. Your Bessites assistant is ready when you are.
-        </p>
-        <p className="mt-10 text-sm text-white/40">
-          Start a conversation with the chat button in the corner.
-        </p>
-      </section>
-
-      {showHistory && (
-        <div className="fixed inset-0 z-[60]">
-          <button
-            type="button"
-            aria-label="Close past chats"
-            onClick={() => setShowHistory(false)}
-            className="absolute inset-0 bg-black/55"
-          />
-          <aside
-            aria-labelledby="past-chats-title"
-            aria-modal="true"
-            role="dialog"
-            className="absolute inset-y-0 left-0 w-full max-w-sm border-r border-white/10 bg-[#171b17] p-5 shadow-2xl"
-          >
-            <div className="flex items-center justify-between">
-              <h2 id="past-chats-title" className="text-base font-medium">Past chats</h2>
-              <button
-                type="button"
-                aria-label="Close past chats"
-                onClick={() => setShowHistory(false)}
-                className="rounded-lg p-2 text-white/55 hover:bg-white/[0.07] hover:text-white"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <p className="mt-6 text-sm leading-6 text-white/55">
-              Conversation history is handled by the Jotform assistant. If history is enabled for this agent, open it from the chat widget.
-            </p>
-            <p className="mt-3 text-xs leading-5 text-white/35">
-              The embed does not provide Bessites with chat transcripts to list here.
-            </p>
-          </aside>
-        </div>
-      )}
-    </main>
+      <Footer />
+    </div>
   );
 }

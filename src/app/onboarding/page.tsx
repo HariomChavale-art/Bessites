@@ -78,7 +78,7 @@ export default function OnboardingPage() {
             ? "Your discovery feed has been refreshed." 
             : "Welcome to BESSITES. We've personalized your feed.",
         });
-        router.push("/");
+        router.push("/home");
       })
       .catch((e) => {
         toast({ variant: "destructive", title: "Update Failed", description: e.message });

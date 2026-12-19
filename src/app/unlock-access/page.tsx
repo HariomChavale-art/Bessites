@@ -72,7 +72,7 @@ export default function UnlockAccessPage() {
 
       if (data.ok) {
         toast({ title: "Access Unlocked", description: "Welcome. You have full access." });
-        router.push('/');
+        router.push('/home');
       } else {
         toast({ variant: "destructive", title: "Activation Failed", description: data.message });
       }
@@ -122,7 +122,7 @@ export default function UnlockAccessPage() {
               <p className="text-zinc-400 font-medium italic">Your curator membership plan is verified.</p>
             </div>
             <Button 
-              onClick={() => router.push('/')}
+              onClick={() => router.push('/home')}
               className="w-full h-16 rounded-2xl bg-white text-black font-black uppercase italic text-lg shadow-xl hover:bg-zinc-200 transition-all"
             >
               Enter Home Feed
@@ -150,6 +150,14 @@ export default function UnlockAccessPage() {
 
                   <div className="space-y-4">
                     <ProCTA />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={() => router.push('/home')}
+                      className="w-full rounded-xl text-sm text-zinc-400 hover:bg-white/5 hover:text-white"
+                    >
+                      Continue without paying
+                    </Button>
                     <p className="text-center text-xs leading-5 text-zinc-500">
                       After payment, follow the Pocketsflow confirmation page to get your purchase link.
                     </p>

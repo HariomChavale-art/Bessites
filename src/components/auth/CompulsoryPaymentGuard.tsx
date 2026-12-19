@@ -7,8 +7,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 
 /**
- * @fileOverview Security Node: Enforces the Bessites Pro Access Gate.
- * Validates membershipActive status and triggers 7-day re-verification.
+ * Requires authentication for private app routes while keeping payment optional.
  */
 export function CompulsoryPaymentGuard({ children }: { children: React.ReactNode }) {
   const { user, loading: userLoading } = useUser();
@@ -73,11 +72,7 @@ export function CompulsoryPaymentGuard({ children }: { children: React.ReactNode
       }
     }
 
-    if (!hasPaid && !isPublicPath) {
-      router.replace('/unlock-access');
-    } else {
-      setIsReady(true);
-    }
+    setIsReady(true);
   }, [user?.uid, !!userDoc, userLoading, docLoading, pathname, router, !!db, auth, isPublicBrowsePath]);
 
   if (isPublicBrowsePath) {

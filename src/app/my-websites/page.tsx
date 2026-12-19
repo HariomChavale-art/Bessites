@@ -142,7 +142,7 @@ export default function MyWebsitesPage() {
   const handleLogout = async () => {
     if (auth) {
       await signOut(auth);
-      router.push("/");
+      router.push("/home");
     }
   };
 

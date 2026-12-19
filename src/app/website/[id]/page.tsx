@@ -94,7 +94,7 @@ export default function WebsiteDetail() {
     <div className="min-h-screen flex flex-col items-center justify-center bg-background text-center p-4 font-body">
       <h2 className="text-4xl font-black italic uppercase text-white mb-6">Website Not Found</h2>
       <p className="text-muted-foreground mb-8 italic">This website is not part of our current list.</p>
-      <Link href="/"><Button className="bg-primary text-white rounded-full px-8">Return Home</Button></Link>
+      <Link href="/home"><Button className="bg-primary text-white rounded-full px-8">Return Home</Button></Link>
     </div>
   );
 

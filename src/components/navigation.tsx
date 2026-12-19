@@ -64,7 +64,7 @@ export function Navigation() {
         
         <div className="flex items-center gap-6">
           <div className="flex flex-col items-start gap-1 shrink-0">
-            <Link href="/" className="group">
+            <Link href="/home" className="group">
               <Logo className="text-xl sm:text-4xl transition-transform group-hover:scale-105" />
             </Link>
             <Sheet>

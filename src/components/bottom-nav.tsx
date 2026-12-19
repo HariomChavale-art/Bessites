@@ -12,7 +12,7 @@ export function BottomNav() {
   if (isExcludedPage) return null;
 
   const navItems = [
-    { href: "/", icon: Home, label: "Home" },
+    { href: "/home", icon: Home, label: "Home" },
     { href: "/explore", icon: Search, label: "Search" },
     { href: "/profile", icon: User, label: "Profile" },
   ];

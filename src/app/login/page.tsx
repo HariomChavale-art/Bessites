@@ -45,7 +45,7 @@ export default function LoginPage() {
       const userRef = doc(db, "users", currentUser.uid);
       getDoc(userRef).then(docSnap => {
         if (docSnap.exists() && docSnap.data().onboardingComplete) {
-          router.push("/");
+          router.push("/home");
         } else {
           router.push("/onboarding");
         }
@@ -157,7 +157,7 @@ export default function LoginPage() {
               {mode === 'login' ? 'Welcome back' : 'Create your account'}
             </h1>
             <p className="text-sm text-zinc-400">
-              {mode === 'login' ? 'Log in to continue.' : 'Get full access to Bessites.'}
+              {mode === 'login' ? 'Log in to continue.' : 'Create a free account to get started.'}
             </p>
           </header>
 
@@ -252,11 +252,6 @@ export default function LoginPage() {
                 {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : (mode === 'login' ? 'Log in' : 'Create account')}
               </Button>
 
-              {mode === 'signup' && (
-                <p className="text-center text-[10px] text-zinc-500 font-medium">
-                  $99/year · Cancel anytime
-                </p>
-              )}
             </form>
 
             <div className="text-center pt-4">

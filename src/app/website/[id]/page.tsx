@@ -77,11 +77,6 @@ export default function WebsiteDetail() {
   }, [db, id]);
   const { data: stats } = useDoc(statsRef);
 
-  const handleVisitClick = async () => {
-    if (!dynamicWebsite) return;
-    window.open(dynamicWebsite.url, '_blank');
-  };
-
   const submitReview = async () => {
     if (!reviewText.trim()) return;
     setSubmittedReview({
@@ -163,8 +158,10 @@ export default function WebsiteDetail() {
           </div>
 
           <div className="space-y-4">
-            <Button onClick={handleVisitClick} className="w-full h-24 rounded-[2.5rem] bg-white text-black hover:bg-white/90 text-2xl font-black italic gap-4 shadow-2xl">
-              <Globe className="w-8 h-8" /> VISIT SITE
+            <Button asChild className="w-full h-24 rounded-[2.5rem] bg-white text-black hover:bg-white/90 text-2xl font-black italic gap-4 shadow-2xl">
+              <a href={dynamicWebsite.url} target="_blank" rel="noopener noreferrer">
+                <Globe className="w-8 h-8" /> VISIT SITE
+              </a>
             </Button>
             <div className="grid grid-cols-3 gap-3">
               <Button variant="outline" className="h-20 rounded-[2rem] bg-white/5 backdrop-blur-md border-white/5"><Heart className="w-6 h-6" /></Button>

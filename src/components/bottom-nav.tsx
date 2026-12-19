@@ -4,22 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, Search, User } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useUser } from "@/firebase";
-import { useState, useEffect } from "react";
 
 export function BottomNav() {
   const pathname = usePathname();
-  const { user, loading } = useUser();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) return null;
 
   const isExcludedPage = pathname === "/login" || pathname === "/onboarding" || pathname?.startsWith("/admin");
-  if (!user || isExcludedPage || pathname === "/" || loading) return null;
+  if (isExcludedPage) return null;
 
   const navItems = [
     { href: "/", icon: Home, label: "Home" },

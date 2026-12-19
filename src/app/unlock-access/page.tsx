@@ -20,6 +20,14 @@ import { useToast } from '@/hooks/use-toast';
 import { ProCTA } from '@/components/ProCTA';
 import Script from 'next/script';
 
+const upcomingProBenefits = [
+  'Unlimited website discovery',
+  'Ad-free browsing',
+  'Carefully reviewed, high-confidence site recommendations',
+  'Curated collections for your goals',
+  'Early access to new discovery features',
+];
+
 export default function UnlockAccessPage() {
   const { user, loading: authLoading } = useUser();
   const auth = useAuth();
@@ -141,12 +149,24 @@ export default function UnlockAccessPage() {
                       <Lock className="w-6 h-6 text-primary" />
                     </div>
                     <h2 className="text-3xl font-bold text-white uppercase italic tracking-tighter leading-none">Unlock Access</h2>
-                    <p className="text-sm text-zinc-400 font-medium">Full access to Bessites' registry.</p>
+                    <p className="text-sm text-zinc-400 font-medium">Upgrade is optional. You can continue using Bessites for free.</p>
                   </header>
 
                   <div className="text-center space-y-1">
                     <p className="text-5xl font-bold tracking-tight text-white">$29<span className="text-2xl text-zinc-500">/year</span></p>
                   </div>
+
+                  <section className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-left">
+                    <h3 className="text-sm font-semibold text-white">Upcoming Pro features</h3>
+                    <p className="text-xs leading-5 text-zinc-500">
+                      These planned benefits are not all available yet.
+                    </p>
+                    <ul className="space-y-3 pt-1">
+                      {upcomingProBenefits.map((benefit) => (
+                        <FeatureItem key={benefit} text={benefit} />
+                      ))}
+                    </ul>
+                  </section>
 
                   <div className="space-y-4">
                     <ProCTA />

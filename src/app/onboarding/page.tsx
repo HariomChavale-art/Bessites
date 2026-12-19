@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { 
   Check, 
+  ChevronDown,
   Loader2, 
   Search, 
   X, 
@@ -34,6 +35,7 @@ export default function OnboardingPage() {
   const [selected, setSelected] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [visibleCount, setVisibleCount] = useState(20);
 
   useEffect(() => {
     if (!userLoading && !user) {
@@ -48,11 +50,12 @@ export default function OnboardingPage() {
   }, [profile]);
 
   const filteredInterests = useMemo(() => {
-    if (!searchQuery.trim()) return INTERESTS.slice(0, 150); 
+    if (!searchQuery.trim()) return INTERESTS;
     return INTERESTS.filter(i => 
       i.name.toLowerCase().includes(searchQuery.toLowerCase())
-    ).slice(0, 200);
+    );
   }, [searchQuery]);
+  const visibleInterests = filteredInterests.slice(0, visibleCount);
 
   const toggleInterest = (id: string) => {
     setSelected(prev => 
@@ -78,7 +81,7 @@ export default function OnboardingPage() {
             ? "Your discovery feed has been refreshed." 
             : "Welcome to BESSITES. We've personalized your feed.",
         });
-        router.push("/home");
+        router.push(isExistingUser ? "/home" : "/unlock-access");
       })
       .catch((e) => {
         toast({ variant: "destructive", title: "Update Failed", description: e.message });
@@ -113,11 +116,20 @@ export default function OnboardingPage() {
           <Input 
             placeholder="Search 2,000+ interests..." 
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setVisibleCount(20);
+            }}
             className="pl-12 h-14 bg-white/5 border-white/10 rounded-2xl text-lg font-bold focus:ring-primary shadow-xl"
           />
           {searchQuery && (
-            <button onClick={() => setSearchQuery("")} className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-white">
+            <button
+              onClick={() => {
+                setSearchQuery("");
+                setVisibleCount(20);
+              }}
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-white"
+            >
               <X className="w-5 h-5" />
             </button>
           )}
@@ -125,7 +137,7 @@ export default function OnboardingPage() {
 
         <div className="relative pb-24">
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
-            {filteredInterests.length > 0 ? filteredInterests.map((interest) => {
+            {visibleInterests.length > 0 ? visibleInterests.map((interest) => {
               const isSelected = selected.includes(interest.name);
               const Icon = interest.icon;
               const sector = BROAD_CATEGORIES.find(b => b.id === interest.group);
@@ -166,21 +178,34 @@ export default function OnboardingPage() {
               </div>
             )}
           </div>
-        </div>
 
-        <div className="pt-24 pb-16 w-full flex justify-center">
-          <Button 
-            onClick={handleComplete}
-            disabled={selected.length < 3 || saving}
-            className={cn(
-              "rounded-full px-12 sm:px-20 py-8 text-xl font-black shadow-2xl transition-all h-auto min-w-[300px] uppercase tracking-widest italic",
-              selected.length >= 3 
-                ? "bg-primary hover:bg-primary/90 text-white glow-primary scale-110" 
-                : "bg-white/10 text-muted-foreground opacity-50"
+          <div className="flex flex-col items-center gap-8 pt-8 pb-16">
+            {visibleCount < filteredInterests.length && (
+              <button
+                type="button"
+                onClick={() => setVisibleCount((count) => Math.min(count + 20, filteredInterests.length))}
+                className="group relative flex flex-col items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white/75 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                aria-label="Show the next 20 interests"
+              >
+                <span className="absolute inset-0 rounded-full bg-primary/10 motion-safe:animate-pulse" />
+                <span className="relative">Show 20 more interests</span>
+                <ChevronDown className="relative h-5 w-5 motion-safe:animate-bounce" />
+              </button>
             )}
-          >
-            {saving ? <Loader2 className="w-8 h-8 animate-spin" /> : selected.length < 3 ? `Pick ${3 - selected.length} more` : isExistingUser ? "Save Changes" : "Enter Registry"}
-          </Button>
+
+            <Button
+              onClick={handleComplete}
+              disabled={selected.length < 3 || saving}
+              className={cn(
+                "rounded-full px-12 sm:px-20 py-8 text-xl font-black shadow-2xl transition-all h-auto min-w-[300px] uppercase tracking-widest italic",
+                selected.length >= 3
+                  ? "bg-primary hover:bg-primary/90 text-white glow-primary scale-110"
+                  : "bg-white/10 text-muted-foreground opacity-50"
+              )}
+            >
+              {saving ? <Loader2 className="w-8 h-8 animate-spin" /> : selected.length < 3 ? `Pick ${3 - selected.length} more` : isExistingUser ? "Save Changes" : "Next"}
+            </Button>
+          </div>
         </div>
       </div>
     </div>

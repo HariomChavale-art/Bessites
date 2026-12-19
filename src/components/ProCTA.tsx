@@ -1,16 +1,14 @@
 import { Button } from '@/components/ui/button';
 
 const CHECKOUT_URL =
-  'https://bessites.pocketsflow.com/checkout/clientSecret/ch_9Iz1QXK226iNIEx?productId=6b19697096aa42eb0fc354c3&variantId=undefined&pw=29&c=USD';
+  'https://bessitess.pocketsflow.com/checkout?productId=6b2652664d46642751dbcbf9';
 
 export function ProCTA() {
   return (
-    <Button
-      type="button"
-      onClick={() => window.location.assign(CHECKOUT_URL)}
-      className="w-full h-14 rounded-xl px-5 font-semibold"
-    >
-      Unlock access — $29/year
+    <Button asChild className="w-full h-14 rounded-xl px-5 font-semibold">
+      <a href={CHECKOUT_URL} data-pocketsflow-button>
+        Unlock access — $29/year
+      </a>
     </Button>
   );
 }

@@ -18,6 +18,7 @@ import { Logo } from '@/components/logo';
 import { Footer } from '@/components/footer';
 import { useToast } from '@/hooks/use-toast';
 import { ProCTA } from '@/components/ProCTA';
+import Script from 'next/script';
 
 export default function UnlockAccessPage() {
   const { user, loading: authLoading } = useUser();
@@ -97,6 +98,11 @@ export default function UnlockAccessPage() {
 
   return (
     <div className="min-h-screen bg-black text-[#f8f5ff] flex flex-col font-body selection:bg-purple-600 selection:text-white">
+      <Script
+        id="pocketsflow-embed"
+        src="https://app.pocketsflow.com/embed.js"
+        strategy="afterInteractive"
+      />
       <div className="fixed inset-0 pointer-events-none z-0 bg-[#020105]">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full max-w-4xl bg-gradient-to-b from-purple-900/5 to-transparent blur-[120px]" />
       </div>
@@ -144,6 +150,9 @@ export default function UnlockAccessPage() {
 
                   <div className="space-y-4">
                     <ProCTA />
+                    <p className="text-center text-xs leading-5 text-zinc-500">
+                      After payment, follow the Pocketsflow confirmation page to get your purchase link.
+                    </p>
                   </div>
 
                   <div className="pt-10 border-t border-white/5 space-y-6">

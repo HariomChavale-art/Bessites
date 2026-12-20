@@ -8,7 +8,11 @@ import { cn } from "@/lib/utils";
 export function BottomNav() {
   const pathname = usePathname();
 
-  const isExcludedPage = pathname === "/login" || pathname === "/onboarding" || pathname?.startsWith("/admin");
+  const isExcludedPage =
+    pathname === "/login" ||
+    pathname === "/onboarding" ||
+    pathname === "/unlock-access" ||
+    pathname?.startsWith("/admin");
   if (isExcludedPage) return null;
 
   const navItems = [

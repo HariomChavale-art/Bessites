@@ -167,7 +167,7 @@ export default function UnlockAccessPage() {
 
                   <div className="flex items-start justify-between gap-3 rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.06] p-4 text-left">
                     <p className="text-lg font-semibold leading-snug text-white">
-                      <span className="text-emerald-400">$58 refunded</span> if you don’t like the service after 1 month.
+                      <span className="text-emerald-400">$29 refunded</span> if you don’t like the service after 1 month.
                     </p>
                     <Dialog>
                       <DialogTrigger asChild>
@@ -181,9 +181,9 @@ export default function UnlockAccessPage() {
                       </DialogTrigger>
                       <DialogContent className="border-white/10 bg-[#0d0c12] text-white sm:rounded-2xl">
                         <DialogHeader>
-                          <DialogTitle className="text-xl font-bold">Our double-refund promise</DialogTitle>
+                          <DialogTitle className="text-xl font-bold">Our refund promise</DialogTitle>
                           <DialogDescription className="text-sm leading-6 text-zinc-300">
-                            If you’re not happy with the service after your first month, you can request a $58 refund—double the $29 subscription price—at the end of your plan. If you don’t want a plan, choose “Continue without paying” below.
+                            If you’re not happy with the service after your first month, you can request a $29 refund at the end of your plan. If you don’t want a plan, choose “Continue without paying” below.
                           </DialogDescription>
                         </DialogHeader>
                         <DialogClose asChild>

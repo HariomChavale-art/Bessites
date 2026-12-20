@@ -16,7 +16,7 @@ export default function TermsPage() {
           </section>
           <section className="space-y-3">
             <h2 className="text-xl font-bold text-white">2. Memberships</h2>
-            <p>Subscriptions are billed monthly at $29 per month. If you are not satisfied after your first month, you can request a $58 refund at the end of your plan. You may cancel your subscription at any time via your dashboard or by contacting support.</p>
+            <p>Subscriptions are billed monthly at $29 per month. If you are not satisfied after your first month, you can request a $29 refund at the end of your plan. You may cancel your subscription at any time via your dashboard or by contacting support.</p>
           </section>
           <p className="pt-10 text-xs">Last updated: October 2026</p>
         </div>

@@ -7,7 +7,7 @@ export function ProCTA() {
   return (
     <Button asChild className="w-full h-14 rounded-xl px-5 font-semibold">
       <a href={CHECKOUT_URL} data-pocketsflow-button>
-        Unlock access — $29/year
+        Unlock access — $29/month
       </a>
     </Button>
   );

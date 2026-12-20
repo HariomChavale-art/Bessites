@@ -19,6 +19,15 @@ import { Footer } from '@/components/footer';
 import { useToast } from '@/hooks/use-toast';
 import { ProCTA } from '@/components/ProCTA';
 import Script from 'next/script';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 
 const upcomingProBenefits = [
   'Unlimited website discovery',
@@ -153,7 +162,37 @@ export default function UnlockAccessPage() {
                   </header>
 
                   <div className="text-center space-y-1">
-                    <p className="text-5xl font-bold tracking-tight text-white">$29<span className="text-2xl text-zinc-500">/year</span></p>
+                    <p className="text-5xl font-bold tracking-tight text-white">$29<span className="text-2xl text-zinc-500">/month</span></p>
+                  </div>
+
+                  <div className="flex items-start justify-between gap-3 rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.06] p-4 text-left">
+                    <p className="text-lg font-semibold leading-snug text-white">
+                      <span className="text-emerald-400">$58 refunded</span> if you don’t like the service after 1 month.
+                    </p>
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          className="h-auto shrink-0 px-2 py-1 text-xs text-zinc-400 underline underline-offset-4 hover:bg-white/5 hover:text-white"
+                        >
+                          Learn more
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="border-white/10 bg-[#0d0c12] text-white sm:rounded-2xl">
+                        <DialogHeader>
+                          <DialogTitle className="text-xl font-bold">Our double-refund promise</DialogTitle>
+                          <DialogDescription className="text-sm leading-6 text-zinc-300">
+                            If you’re not happy with the service after your first month, you can request a $58 refund—double the $29 subscription price—at the end of your plan. If you don’t want a plan, choose “Continue without paying” below.
+                          </DialogDescription>
+                        </DialogHeader>
+                        <DialogClose asChild>
+                          <Button variant="outline" className="border-white/10 text-white hover:bg-white/5">
+                            Got it
+                          </Button>
+                        </DialogClose>
+                      </DialogContent>
+                    </Dialog>
                   </div>
 
                   <section className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-left">
